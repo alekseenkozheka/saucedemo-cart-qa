@@ -108,7 +108,18 @@ function testTable(tests, emptyMessage) {
 function buildSummary(report, sourcePath) {
   const tests = collectTests(report);
   const seedTests = tests.filter((test) => test.title.includes('SEED-LOGIN'));
-  const cartTests = tests.filter((test) => !test.title.includes('SEED-LOGIN'));
+  const cartTests = tests.filter((test) => test.title.includes('TC-CART-'));
+  const loginTests = tests.filter((test) => test.title.includes('TC-LOGIN-'));
+  const catalogTests = tests.filter((test) => test.title.includes('TC-CATALOG-'));
+  const checkoutTests = tests.filter((test) => test.title.includes('TC-CHECKOUT-'));
+  const classifiedTests = new Set([
+    ...seedTests,
+    ...cartTests,
+    ...loginTests,
+    ...catalogTests,
+    ...checkoutTests,
+  ]);
+  const otherTests = tests.filter((test) => !classifiedTests.has(test));
   const skipped = tests.filter((test) => resultLabel(test) === 'Skipped');
   const retried = tests.filter((test) => test.retryAttempts > 0);
   const repeated = tests.filter((test) => test.repeatEachIndex > 0);
@@ -141,10 +152,25 @@ function buildSummary(report, sourcePath) {
     '',
     testTable(cartTests, 'No cart checks were found in the report.'),
     '',
+    '## Login checks',
+    '',
+    testTable(loginTests, 'No login checks were found in the report.'),
+    '',
+    '## Catalog checks',
+    '',
+    testTable(catalogTests, 'No catalog checks were found in the report.'),
+    '',
+    '## Checkout checks',
+    '',
+    testTable(checkoutTests, 'No checkout checks were found in the report.'),
+    '',
     '## SEED-LOGIN',
     '',
     testTable(seedTests, 'SEED-LOGIN was not found in the report.'),
     '',
+    ...(otherTests.length
+      ? ['## Other checks', '', testTable(otherTests, 'No other checks were found.'), '']
+      : []),
     '## Skipped checks',
     '',
     skipped.length

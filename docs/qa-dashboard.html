@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SauceDemo QA Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5f6b7a;
+      --line: #dfe5ec;
+      --surface: #ffffff;
+      --page: #f4f7fb;
+      --brand: #2457d6;
+      --brand-soft: #eaf0ff;
+      --pass: #137a45;
+      --pass-soft: #e8f7ef;
+      --warn: #9a5b00;
+      --warn-soft: #fff4dc;
+      --gap: #6b7280;
+      --gap-soft: #eef1f5;
+      --danger: #a63636;
+      --danger-soft: #fdecec;
+      --shadow: 0 12px 30px rgba(23, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    .shell {
+      width: min(1480px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 64px;
+    }
+
+    header {
+      padding: 28px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #183a91, #2864e8);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.03em;
+    }
+
+    header p { margin: 4px 0; max-width: 1000px; color: #e9efff; }
+
+    .snapshot {
+      display: inline-flex;
+      margin-top: 16px;
+      padding: 7px 11px;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 6px 18px rgba(23, 32, 51, 0.05);
+    }
+
+    .card .value { display: block; font-size: 32px; font-weight: 800; }
+    .card .label { color: var(--muted); font-size: 14px; }
+
+    .notice {
+      margin: 18px 0;
+      padding: 16px 18px;
+      border-left: 4px solid var(--warn);
+      border-radius: 10px;
+      background: var(--warn-soft);
+    }
+
+    .notice strong { display: block; margin-bottom: 4px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) 220px 220px;
+      gap: 12px;
+      margin: 20px 0 12px;
+    }
+
+    label { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+    input, select {
+      width: 100%;
+      margin-top: 5px;
+      padding: 11px 12px;
+      border: 1px solid #cbd4df;
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1100px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f8fafc;
+      color: #465266;
+      font-size: 12px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fbfcff; }
+
+    .case-id {
+      white-space: nowrap;
+      color: var(--brand);
+      font-weight: 800;
+    }
+
+    details summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 750;
+    }
+
+    details summary::marker { color: var(--brand); }
+
+    .details {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f7f9fc;
+      color: #334155;
+    }
+
+    .details p { margin: 5px 0; }
+    .details ol { margin: 10px 0 0; padding-left: 22px; }
+    .details li { margin: 8px 0; }
+    .basis { color: var(--muted); font-size: 12px; }
+
+    .result-notes {
+      min-width: 260px;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .result-notes div { margin-top: 5px; }
+    .result-notes strong { color: var(--ink); }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill.pass { color: var(--pass); background: var(--pass-soft); }
+    .pill.partial { color: var(--warn); background: var(--warn-soft); }
+    .pill.none { color: var(--gap); background: var(--gap-soft); }
+    .pill.manual { color: #7048a8; background: #f1eaff; }
+
+    .source {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .source code { color: var(--ink); }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 20px, 1480px); padding-top: 10px; }
+      header { padding: 20px; border-radius: 14px; }
+      .cards { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: white; }
+      .shell { width: 100%; padding: 0; }
+      header { color: black; background: white; box-shadow: none; border: 1px solid var(--line); }
+      header p { color: #333; }
+      .toolbar { display: none; }
+      .table-wrap, .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <h1>SauceDemo QA Dashboard</h1>
+      <p>Единый снимок ручного покрытия и последнего локального автопрогона.</p>
+      <p>Источник автоматических результатов: <code>reports/expanded-regression-2026-11-04-chromium/results.json</code>.</p>
+      <span class="snapshot">Статический снимок · 4 ноября 2026 · не GitHub Actions</span>
+    </header>
+
+    <section class="cards" aria-label="Сводные показатели">
+      <article class="card"><span class="value" id="manual-count">20</span><span class="label">ручных кейсов</span></article>
+      <article class="card"><span class="value" id="auto-count">10</span><span class="label">автотестов без SEED-LOGIN</span></article>
+      <article class="card"><span class="value">1</span><span class="label">служебный SEED-LOGIN</span></article>
+      <article class="card"><span class="value" id="gap-count">10</span><span class="label">кейсов без отдельного автезультата</span></article>
+    </section>
+
+    <aside class="notice">
+      <strong>TC-CART-006: предварительное расхождение</strong>
+      Учебное требование запрещает переход к Checkout при пустой корзине. 4 ноября 2026 года при исследовании UI форма открылась. Нужна повторная формальная проверка; это не обозначено как подтверждённый дефект официального SauceDemo.
+    </aside>
+
+    <aside class="notice">
+      <strong>Как читать ручные результаты</strong>
+      Сообщённый пользователем статус и оценка QA показаны отдельно. QA-оценка Passed не превращается в ручной Passed, если пользователь не сообщил итоговый статус явно.
+    </aside>
+
+    <section class="toolbar" aria-label="Фильтры">
+      <label>Поиск
+        <input id="search" type="search" placeholder="ID или название" autocomplete="off">
+      </label>
+      <label>Область
+        <select id="area-filter">
+          <option value="">Все области</option>
+          <option value="Login">Login</option>
+          <option value="Catalog">Catalog</option>
+          <option value="Cart">Cart</option>
+          <option value="Checkout">Checkout</option>
+        </select>
+      </label>
+      <label>Автопокрытие
+        <select id="auto-filter">
+          <option value="">Любое</option>
+          <option value="passed">Полный Passed</option>
+          <option value="partial">Частичный Passed</option>
+          <option value="none">Нет отдельного результата</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Название и детали</th>
+            <th>Область</th>
+            <th>Приоритет</th>
+            <th>Ручной результат и источник</th>
+            <th>Последний автопрогон</th>
+          </tr>
+        </thead>
+        <tbody id="case-rows"></tbody>
+      </table>
+      <div id="empty-state" class="empty" hidden>По выбранным фильтрам кейсы не найдены.</div>
+    </div>
+
+    <p class="source">
+      Автопрогон: локальный Chromium, начало <code>2026-11-04T17:40:24.601Z</code>,
+      11 Passed из 11, включая отдельный SEED-LOGIN. Ручные результаты не выводятся
+      из автоматических: если ручное выполнение не предоставлено, так и указано.
+    </p>
+  </main>
+
+  <script>
+    const NOT_PROVIDED = 'Результат не предоставлен';
+    const NO_AUTO = 'Нет отдельного результата';
+
+    const cases = [
+      {
+        id: 'TC-LOGIN-001', name: 'Log in with the standard demo account', area: 'Login',
+        priority: 'Critical', autoState: 'none', autoResult: 'Нет отдельного результата; SEED-LOGIN проверяет этот путь отдельно',
+        preconditions: 'Пользователь вышел из системы; открыта страница login.',
+        steps: [
+          ['Проверить поля Username, Password и кнопку Login.', 'Все элементы видимы и доступны.', 'Observed behavior'],
+          ['Ввести standard_user / secret_sauce и выбрать Login.', 'Открывается /inventory.html с Products и каталогом.', 'Confirmed requirement'],
+          ['Проверить корзину.', 'Числовой badge отсутствует.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-LOGIN-002', name: 'Reject an invalid password', area: 'Login',
+        priority: 'High', autoState: 'passed', autoResult: 'Passed',
+        preconditions: 'Пользователь вышел из системы; открыта страница login.',
+        steps: [
+          ['Ввести standard_user / wrong_password.', 'Значения приняты полями.', 'Observed behavior'],
+          ['Выбрать Login.', 'Пользователь остаётся на login; каталог не показан.', 'Observed behavior'],
+          ['Проверить alert.', 'Показано сообщение о несовпадении username/password.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-LOGIN-003', name: 'Log out from the product catalog', area: 'Login',
+        priority: 'High', autoState: 'none', autoResult: NO_AUTO,
+        preconditions: 'standard_user авторизован на странице каталога.',
+        steps: [
+          ['Открыть меню.', 'Доступен пункт Logout.', 'Observed behavior'],
+          ['Выбрать Logout.', 'Открывается базовая login-страница.', 'Observed behavior'],
+          ['Проверить страницу.', 'Поля login видимы; каталог отсутствует.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CATALOG-001', name: 'Display complete product cards', area: 'Catalog',
+        priority: 'High', autoState: 'none', autoResult: 'Нет отдельного результата; SEED-LOGIN покрывает только наличие списка и первого товара',
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Открыть /inventory.html.', 'Видны Products и управление сортировкой.', 'Observed behavior'],
+          ['Проверить каждую карточку.', 'Есть изображение, имя, описание, цена и Add to cart.', 'Observed behavior'],
+          ['Посчитать товары.', 'В текущем наборе шесть уникальных товаров.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CATALOG-002', name: 'Sort products using the available modes', area: 'Catalog',
+        priority: 'High', autoState: 'partial', autoResult: 'Passed — частично: только price low-to-high',
+        preconditions: 'standard_user авторизован на странице каталога.',
+        steps: [
+          ['Выбрать Name A–Z и затем Z–A.', 'Имена отсортированы в выбранном направлении.', 'Observed behavior'],
+          ['Выбрать Price low-to-high.', 'Цены не убывают.', 'Observed behavior'],
+          ['Выбрать Price high-to-low.', 'Цены не возрастают.', 'Observed behavior'],
+          ['Сравнить набор карточек.', 'Сортировка не добавляет и не удаляет товары.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CATALOG-003', name: 'Open product details and return to the catalog', area: 'Catalog',
+        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
+        preconditions: 'standard_user авторизован на странице каталога.',
+        steps: [
+          ['Записать имя, описание и цену товара.', 'Данные доступны для сравнения.', 'Observed behavior'],
+          ['Открыть товар по имени или изображению.', 'Открывается соответствующая detail-страница.', 'Observed behavior'],
+          ['Сравнить данные.', 'Имя, описание и цена совпадают.', 'Observed behavior'],
+          ['Выбрать Back to products.', 'Каталог снова открыт и доступен.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CART-001', name: 'Add one product', area: 'Cart',
+        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
+        manualObservation: 'Все остальные проверяемые детали корректны, но картинка в корзине не отображалась.',
+        manualSource: 'Сообщение пользователя; явный общий статус не указан.',
+        qaAssessment: 'Passed по проверкам, записанным в предыдущем QA-отчёте.',
+        qaSource: 'Предыдущий QA-отчёт; это оценка QA, не ручной статус пользователя.',
+        requirementNote: 'Требование отображать картинку в корзине не подтверждено.',
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Добавить записанный товар.', 'Действие меняется на Remove; badge = 1.', 'Confirmed requirement'],
+          ['Открыть корзину.', 'Присутствует одна строка.', 'Confirmed requirement'],
+          ['Сравнить строку.', 'Имя и цена совпадают; quantity = 1.', 'Confirmed requirement']
+        ]
+      },
+      {
+        id: 'TC-CART-002', name: 'Add two different products', area: 'Cart',
+        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
+        manualObservation: 'Все остальные проверяемые детали корректны, но картинка в корзине не отображалась.',
+        manualSource: 'Сообщение пользователя; явный общий статус не указан.',
+        qaAssessment: 'Passed по проверкам, записанным в предыдущем QA-отчёте.',
+        qaSource: 'Предыдущий QA-отчёт; это оценка QA, не ручной статус пользователя.',
+        requirementNote: 'Требование отображать картинку в корзине не подтверждено.',
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Добавить первый товар.', 'Badge = 1.', 'Confirmed requirement'],
+          ['Добавить второй отличный товар.', 'Badge = 2.', 'Confirmed requirement'],
+          ['Открыть корзину.', 'Две строки; каждый товар один раз с исходной ценой и quantity = 1.', 'Confirmed requirement']
+        ]
+      },
+      {
+        id: 'TC-CART-003', name: 'Remove one product from two', area: 'Cart',
+        priority: 'Critical', manualResult: 'Passed',
+        manualSource: 'Явное сообщение пользователя; дата и evidence не предоставлены.',
+        autoState: 'passed', autoResult: 'Passed',
+        preconditions: 'standard_user авторизован; в корзине два разных товара.',
+        steps: [
+          ['Открыть корзину.', 'Оба товара присутствуют; badge = 2.', 'Confirmed requirement'],
+          ['Удалить один названный товар.', 'Выбранная строка исчезает.', 'Confirmed requirement'],
+          ['Проверить остаток.', 'Второй товар остаётся один раз; badge = 1.', 'Confirmed requirement']
+        ]
+      },
+      {
+        id: 'TC-CART-004', name: 'Continue Shopping preserves the cart', area: 'Cart',
+        priority: 'High', autoState: 'passed', autoResult: 'Passed',
+        preconditions: 'standard_user авторизован; один записанный товар в корзине.',
+        steps: [
+          ['Открыть корзину и выбрать Continue Shopping.', 'Открывается каталог.', 'Confirmed requirement'],
+          ['Проверить товар и badge.', 'Товар показывает Remove; badge = 1.', 'Confirmed requirement'],
+          ['Вернуться в корзину.', 'Тот же товар сохранён один раз.', 'Confirmed requirement']
+        ]
+      },
+      {
+        id: 'TC-CART-005', name: 'Attempt to add an already selected product again', area: 'Cart',
+        priority: 'High', autoState: 'none', autoResult: NO_AUTO,
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Добавить один товар.', 'Badge = 1.', 'Confirmed requirement'],
+          ['Проверить ту же карточку.', 'Add to cart недоступен; показан Remove.', 'Observed behavior'],
+          ['Открыть корзину.', 'Одна строка товара, quantity = 1.', 'Confirmed requirement']
+        ]
+      },
+      {
+        id: 'TC-CART-006', name: 'Block checkout for an empty cart', area: 'Cart',
+        priority: 'Critical', autoState: 'none', autoResult: 'Нет результата; нужна повторная проверка предварительного расхождения',
+        preconditions: 'standard_user авторизован; корзина не содержит товаров.',
+        steps: [
+          ['Открыть корзину.', 'Нет строк и числового badge.', 'Observed behavior'],
+          ['Попытаться начать Checkout.', 'Переход к форме checkout невозможен.', 'Confirmed training requirement'],
+          ['Записать URL, control state и сообщение.', 'Checkout не начался; точный текст и механизм блокировки не заданы.', 'Confirmed training requirement']
+        ]
+      },
+      {
+        id: 'TC-CART-007', name: 'Remove the final product', area: 'Cart',
+        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
+        preconditions: 'standard_user авторизован; в корзине ровно один товар.',
+        steps: [
+          ['Открыть корзину.', 'Одна строка; badge = 1.', 'Confirmed requirement'],
+          ['Удалить товар.', 'Строк нет; числовой badge исчезает.', 'Confirmed requirement'],
+          ['Проверить страницу.', 'Your Cart и Continue Shopping доступны.', 'Confirmed requirement']
+        ]
+      },
+      {
+        id: 'TC-CART-008', name: 'Refresh a populated cart', area: 'Cart',
+        priority: 'High', autoState: 'passed', autoResult: 'Passed — observed behavior',
+        preconditions: 'standard_user авторизован; два товара в корзине.',
+        steps: [
+          ['Открыть корзину.', 'Две строки; badge = 2.', 'Observed behavior'],
+          ['Обновить /cart.html.', 'Пользователь остаётся в корзине.', 'Observed behavior'],
+          ['Сравнить состояние.', 'Строки, цены, quantity и badge сохранены.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CART-009', name: 'Track badge and action transitions', area: 'Cart',
+        priority: 'High', autoState: 'none', autoResult: NO_AUTO,
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Добавить два товара по одному.', 'Badge меняется 1 → 2; действия становятся Remove.', 'Observed behavior'],
+          ['Удалить первый товар.', 'Его действие Add to cart; badge = 1.', 'Observed behavior'],
+          ['Удалить второй товар.', 'Числовой badge отсутствует; оба товара доступны для Add.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CART-010', name: 'Open and leave an initially empty cart', area: 'Cart',
+        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Открыть корзину.', 'Your Cart, без строк и badge.', 'Observed behavior'],
+          ['Выбрать Continue Shopping.', 'Открывается каталог; корзина остаётся пустой.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CART-011', name: 'Refresh a populated inventory page', area: 'Cart',
+        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
+        preconditions: 'standard_user авторизован; два товара выбраны в каталоге.',
+        steps: [
+          ['Проверить Remove и badge = 2.', 'Оба товара выбраны.', 'Observed behavior'],
+          ['Обновить inventory.', 'Пользователь остаётся авторизован.', 'Observed behavior'],
+          ['Открыть корзину.', 'Оба выбора и badge сохранены.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CART-012', name: 'Add every currently visible catalog product once', area: 'Cart',
+        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Записать все товары и вычислить count.', 'Сейчас доступно шесть уникальных товаров.', 'Observed behavior'],
+          ['Добавить каждый товар один раз.', 'Badge равен вычисленному count.', 'Observed behavior'],
+          ['Сравнить корзину.', 'Каждый товар присутствует один раз без лишних строк.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CHECKOUT-001', name: 'Validate required checkout information', area: 'Checkout',
+        priority: 'Critical', autoState: 'partial', autoResult: 'Passed — частично: только First Name',
+        preconditions: 'standard_user авторизован; один товар; открыта checkout information.',
+        steps: [
+          ['Продолжить с пустыми полями.', 'First Name is required.', 'Observed behavior'],
+          ['Заполнить только First Name.', 'Last Name is required.', 'Observed behavior'],
+          ['Заполнить Last Name без postal code.', 'Zip/Postal Code is required.', 'Observed behavior']
+        ]
+      },
+      {
+        id: 'TC-CHECKOUT-002', name: 'Complete checkout for one product', area: 'Checkout',
+        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
+        preconditions: 'standard_user авторизован; корзина пуста.',
+        steps: [
+          ['Добавить товар и начать checkout.', 'Открывается information page; badge = 1.', 'Observed behavior'],
+          ['Заполнить QA / Student / 10115 и продолжить.', 'Открывается checkout overview.', 'Observed behavior'],
+          ['Проверить overview.', 'Товар, цена, quantity, totals, payment и shipping показаны.', 'Observed behavior'],
+          ['Выбрать Finish.', 'Показано Thank you for your order!; корзина пуста.', 'Observed behavior']
+        ]
+      }
+    ];
+
+    const rows = document.querySelector('#case-rows');
+    const emptyState = document.querySelector('#empty-state');
+    const search = document.querySelector('#search');
+    const areaFilter = document.querySelector('#area-filter');
+    const autoFilter = document.querySelector('#auto-filter');
+
+    function pill(text, kind) {
+      const span = document.createElement('span');
+      span.className = `pill ${kind}`;
+      span.textContent = text;
+      return span;
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const area = areaFilter.value;
+      const auto = autoFilter.value;
+      const visible = cases.filter((testCase) => {
+        const matchesQuery = !query || `${testCase.id} ${testCase.name}`.toLowerCase().includes(query);
+        return matchesQuery && (!area || testCase.area === area) && (!auto || testCase.autoState === auto);
+      });
+
+      rows.replaceChildren();
+      emptyState.hidden = visible.length !== 0;
+
+      for (const testCase of visible) {
+        const row = document.createElement('tr');
+
+        const id = document.createElement('td');
+        id.className = 'case-id';
+        id.textContent = testCase.id;
+
+        const scenario = document.createElement('td');
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = testCase.name;
+        details.append(summary);
+
+        const body = document.createElement('div');
+        body.className = 'details';
+        const preconditions = document.createElement('p');
+        preconditions.innerHTML = '<strong>Предусловия:</strong> ';
+        preconditions.append(document.createTextNode(testCase.preconditions));
+        body.append(preconditions);
+
+        const list = document.createElement('ol');
+        for (const [action, expected, basis] of testCase.steps) {
+          const item = document.createElement('li');
+          const actionLine = document.createElement('div');
+          actionLine.innerHTML = '<strong>Действие:</strong> ';
+          actionLine.append(document.createTextNode(action));
+          const expectedLine = document.createElement('div');
+          expectedLine.innerHTML = '<strong>Ожидается:</strong> ';
+          expectedLine.append(document.createTextNode(expected));
+          const basisLine = document.createElement('div');
+          basisLine.className = 'basis';
+          basisLine.textContent = `Основание: ${basis}`;
+          item.append(actionLine, expectedLine, basisLine);
+          list.append(item);
+        }
+        body.append(list);
+        details.append(body);
+        scenario.append(details);
+
+        const areaCell = document.createElement('td');
+        areaCell.textContent = testCase.area;
+
+        const priority = document.createElement('td');
+        priority.textContent = testCase.priority;
+
+        const manual = document.createElement('td');
+        const hasObservation = Boolean(testCase.manualObservation);
+        manual.append(
+          pill(
+            testCase.manualResult || (hasObservation ? 'Явный статус не предоставлен' : NOT_PROVIDED),
+            testCase.manualResult ? 'manual' : 'none'
+          )
+        );
+
+        const notes = document.createElement('div');
+        notes.className = 'result-notes';
+        const noteFields = [
+          ['Наблюдение пользователя', testCase.manualObservation],
+          ['Источник ручных данных', testCase.manualSource],
+          ['Оценка QA', testCase.qaAssessment],
+          ['Источник оценки QA', testCase.qaSource],
+          ['Требование', testCase.requirementNote],
+        ];
+        for (const [label, value] of noteFields) {
+          if (!value) continue;
+          const line = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = `${label}: `;
+          line.append(strong, document.createTextNode(value));
+          notes.append(line);
+        }
+        manual.append(notes);
+
+        const automated = document.createElement('td');
+        automated.append(pill(testCase.autoResult, testCase.autoState));
+
+        row.append(id, scenario, areaCell, priority, manual, automated);
+        rows.append(row);
+      }
+    }
+
+    document.querySelector('#manual-count').textContent = cases.length;
+    document.querySelector('#auto-count').textContent = cases.filter((testCase) => testCase.autoState !== 'none').length;
+    document.querySelector('#gap-count').textContent = cases.filter((testCase) => testCase.autoState === 'none').length;
+    search.addEventListener('input', render);
+    areaFilter.addEventListener('change', render);
+    autoFilter.addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>

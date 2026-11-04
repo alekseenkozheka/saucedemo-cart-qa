@@ -178,6 +178,15 @@
     .details li { margin: 8px 0; }
     .basis { color: var(--muted); font-size: 12px; }
 
+    .agent-check {
+      margin: 12px 0;
+      padding: 12px;
+      border-left: 3px solid var(--brand);
+      border-radius: 8px;
+      background: var(--brand-soft);
+      font-size: 13px;
+    }
+
     .result-notes {
       min-width: 260px;
       margin-top: 9px;
@@ -197,9 +206,11 @@
       white-space: nowrap;
     }
 
-    .pill.pass { color: var(--pass); background: var(--pass-soft); }
+    .pill.pass, .pill.passed { color: var(--pass); background: var(--pass-soft); }
     .pill.partial { color: var(--warn); background: var(--warn-soft); }
     .pill.none { color: var(--gap); background: var(--gap-soft); }
+    .pill.failed { color: var(--danger); background: var(--danger-soft); }
+    .pill.skipped { color: var(--gap); background: var(--gap-soft); }
     .pill.manual { color: #7048a8; background: #f1eaff; }
 
     .source {
@@ -241,21 +252,21 @@
   <main class="shell">
     <header>
       <h1>SauceDemo QA Dashboard</h1>
-      <p>Единый снимок ручного покрытия и последнего локального автопрогона.</p>
-      <p>Источник автоматических результатов: <code>reports/expanded-regression-2026-11-04-chromium/results.json</code>.</p>
-      <span class="snapshot">Статический снимок · 4 ноября 2026 · не GitHub Actions</span>
+      <p>Единый снимок ручного покрытия и указанного автоматического отчёта.</p>
+      <p id="report-source">Источник автоматических результатов загружается из встроенного снимка.</p>
+      <span class="snapshot" id="snapshot-label">Статический снимок</span>
     </header>
 
     <section class="cards" aria-label="Сводные показатели">
       <article class="card"><span class="value" id="manual-count">20</span><span class="label">ручных кейсов</span></article>
       <article class="card"><span class="value" id="auto-count">10</span><span class="label">автотестов без SEED-LOGIN</span></article>
-      <article class="card"><span class="value">1</span><span class="label">служебный SEED-LOGIN</span></article>
+      <article class="card"><span class="value" id="seed-status">—</span><span class="label">служебный SEED-LOGIN</span></article>
       <article class="card"><span class="value" id="gap-count">10</span><span class="label">кейсов без отдельного автезультата</span></article>
     </section>
 
-    <aside class="notice">
-      <strong>TC-CART-006: предварительное расхождение</strong>
-      Учебное требование запрещает переход к Checkout при пустой корзине. 4 ноября 2026 года при исследовании UI форма открылась. Нужна повторная формальная проверка; это не обозначено как подтверждённый дефект официального SauceDemo.
+    <aside class="notice" id="agent-verification-notice">
+      <strong id="agent-verification-title">Проверка агента</strong>
+      <span id="agent-verification-text">Данные проверки агента загружаются из встроенного снимка.</span>
     </aside>
 
     <aside class="notice">
@@ -281,6 +292,8 @@
           <option value="">Любое</option>
           <option value="passed">Полный Passed</option>
           <option value="partial">Частичный Passed</option>
+          <option value="failed">Failed / Timed out</option>
+          <option value="skipped">Skipped / Not run</option>
           <option value="none">Нет отдельного результата</option>
         </select>
       </label>
@@ -303,234 +316,18 @@
       <div id="empty-state" class="empty" hidden>По выбранным фильтрам кейсы не найдены.</div>
     </div>
 
-    <p class="source">
-      Автопрогон: локальный Chromium, начало <code>2026-11-04T17:40:24.601Z</code>,
-      11 Passed из 11, включая отдельный SEED-LOGIN. Ручные результаты не выводятся
-      из автоматических: если ручное выполнение не предоставлено, так и указано.
+    <p class="source" id="report-summary">
+      Сведения об автоматическом отчёте загружаются из встроенного снимка.
     </p>
   </main>
 
   <script>
+    /* DASHBOARD_DATA_START */
+    const dashboardData = {"generatedAt":"2026-11-04T18:35:06.111Z","report":{"available":true,"path":"reports/expanded-regression-2026-11-04-chromium/results.json","sourceKind":"Local saved Chromium report","startTime":"2026-11-04T17:40:24.601Z","error":null,"total":11,"passed":11,"failed":0,"timedOut":0,"flaky":0,"skipped":0,"retries":0},"seedLogin":{"count":1,"result":"Passed"},"agentVerifications":[{"id":"TC-CART-006","result":"Расхождение воспроизведено: пустая корзина открыла /checkout-step-one.html и форму Checkout: Your Information.","source":"AI agent · Chromium via Playwright · 2026-11-04 19:24:35–19:24:53 CET (UTC+01:00) · live public demo.","notice":"Проверка агента, не пользовательский ручной результат и не результат автоматического прогона. Сравнение относится к учебному требованию и не обозначено как подтверждённый дефект официального SauceDemo."}],"cases":[{"id":"TC-LOGIN-001","name":"Log in with the standard demo account","area":"Login","type":"Functional, positive, smoke","priority":"Critical","expectationBasis":"Confirmed project access path; page details are observed behavior","preconditions":"User is logged out and the login page is open.","testData":"Username standard_user; password secret_sauce","steps":[["Inspect the login page.","Username, Password, and Login controls are visible and enabled.","Observed behavior"],["Enter the valid username and password.","Both values are accepted by their fields.","Observed behavior"],["Select Login.","The user reaches /inventory.html; the Products heading and product list are visible.","Confirmed requirement"],["Inspect the cart indicator.","The initial cart has no numeric badge.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата; служебный SEED-LOGIN проверяет этот путь отдельно"},{"id":"TC-LOGIN-002","name":"Reject an invalid password","area":"Login","type":"Functional, negative","priority":"High","expectationBasis":"Observed behavior","preconditions":"User is logged out and the login page is open.","testData":"Username standard_user; password wrong_password","steps":[["Enter the username and invalid password.","Both values are present in their fields.","Observed behavior"],["Select Login.","The user remains on the login page and the catalog is not displayed.","Observed behavior"],["Inspect the validation alert.","The alert states: “Epic sadface: Username and password do not match any user in this service”.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"},{"id":"TC-LOGIN-003","name":"Log out from the product catalog","area":"Login","type":"Functional, positive","priority":"High","expectationBasis":"Observed behavior","preconditions":"standard_user is authenticated on the catalog page.","testData":"None","steps":[["Open the application menu.","All Items, Dynamic Catalog, About, Logout, and Reset App State are available.","Observed behavior"],["Select Logout.","The login page opens at the base URL.","Observed behavior"],["Inspect the page.","Login fields are visible and the product catalog is no longer displayed.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CATALOG-001","name":"Display complete product cards","area":"Catalog","type":"Functional, UI/data integrity","priority":"High","expectationBasis":"Observed behavior","preconditions":"standard_user is authenticated with an empty cart.","testData":"Current static catalog","steps":[["Open /inventory.html.","The Products heading and sorting control are visible.","Observed behavior"],["Inspect every visible product card.","Each card has an image, non-empty name, description, price, and Add to cart action.","Observed behavior"],["Count the current cards.","Six distinct products are visible in the current demo dataset.","Observed behavior"],["Compare product names within the list.","No product name is duplicated.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата; SEED-LOGIN проверяет только наличие списка и первого товара"},{"id":"TC-CATALOG-002","name":"Sort products using the available modes","area":"Catalog","type":"Functional, data ordering","priority":"High","expectationBasis":"Observed behavior","preconditions":"standard_user is authenticated on the catalog page.","testData":"Sort modes A–Z, Z–A, price low–high, price high–low","steps":[["Select Name (A to Z).","Names are ordered ascending.","Observed behavior"],["Select Name (Z to A).","Names are ordered descending.","Observed behavior"],["Select Price (low to high).","Numeric prices are non-decreasing; currently the first price is $7.99 and the last is $49.99.","Observed behavior"],["Select Price (high to low).","Numeric prices are non-increasing.","Observed behavior"],["Inspect the cards after each change.","The same product set remains present; sorting does not add or remove products.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"partial","autoResult":"Passed — частично: проверен только режим Price low-to-high; остальные режимы остаются ручными"},{"id":"TC-CATALOG-003","name":"Open product details and return to the catalog","area":"Catalog","type":"Functional, navigation/data integrity","priority":"Medium","expectationBasis":"Observed behavior","preconditions":"standard_user is authenticated on the catalog page.","testData":"Sauce Labs Backpack","steps":[["Record the product name, description, and price in the catalog.","Values are available for comparison.","Observed behavior"],["Select the product name or image.","The product detail URL opens with the selected product.","Observed behavior"],["Compare the detail data with the catalog data.","Name, description, and price match; Add to cart is available.","Observed behavior"],["Select Back to products.","The catalog page opens and remains usable.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CART-001","name":"Add one product","area":"Cart","type":"Functional, positive, regression","priority":"Critical","expectationBasis":"Confirmed requirement","preconditions":"Authenticated standard_user; empty cart.","testData":"Any visible product; record its name and price","steps":[["Add one recorded product from the catalog.","Its action changes to Remove and the cart badge becomes 1.","Confirmed requirement"],["Open the cart.","Exactly one cart row is present.","Confirmed requirement"],["Compare the row with the recorded product.","Name and price match; quantity is 1.","Confirmed requirement"]],"manualResult":null,"manualObservation":"Все остальные проверяемые детали корректны, но картинка в корзине не отображалась.","manualSource":"Сообщение пользователя; явный общий статус не указан.","qaAssessment":"Passed по проверкам, записанным в предыдущем QA-отчёте.","qaSource":"Предыдущий QA-отчёт; это оценка QA, не ручной статус пользователя.","requirementNote":"Требование отображать картинку в корзине не подтверждено.","agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"},{"id":"TC-CART-002","name":"Add two different products","area":"Cart","type":"Functional, positive, regression","priority":"Critical","expectationBasis":"Confirmed requirement","preconditions":"Authenticated standard_user; empty cart.","testData":"Two different visible products; record names and prices","steps":[["Add the first product.","Badge becomes 1.","Confirmed requirement"],["Add the second, different product.","Badge becomes 2.","Confirmed requirement"],["Open the cart.","Exactly two rows are present.","Confirmed requirement"],["Compare both rows with the catalog data.","Each product appears once with its original price and quantity 1.","Confirmed requirement"]],"manualResult":null,"manualObservation":"Все остальные проверяемые детали корректны, но картинка в корзине не отображалась.","manualSource":"Сообщение пользователя; явный общий статус не указан.","qaAssessment":"Passed по проверкам, записанным в предыдущем QA-отчёте.","qaSource":"Предыдущий QA-отчёт; это оценка QA, не ручной статус пользователя.","requirementNote":"Требование отображать картинку в корзине не подтверждено.","agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"},{"id":"TC-CART-003","name":"Remove one product from two","area":"Cart","type":"Functional, positive, regression","priority":"Critical","expectationBasis":"Confirmed requirement","preconditions":"Authenticated standard_user; two different products are in the cart.","testData":"Names of both selected products","steps":[["Open the cart.","Both named products are present and the badge is 2.","Confirmed requirement"],["Select Remove for one named row.","The selected row disappears.","Confirmed requirement"],["Inspect the remaining cart.","The other named row remains once with quantity 1; badge becomes 1.","Confirmed requirement"]],"manualResult":"Passed","manualObservation":null,"manualSource":"Явное сообщение пользователя; дата и evidence не предоставлены.","qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"},{"id":"TC-CART-004","name":"Continue Shopping preserves the cart","area":"Cart","type":"Functional, navigation, regression","priority":"High","expectationBasis":"Confirmed requirement","preconditions":"Authenticated standard_user; one recorded product is in the cart.","testData":"Selected product name and price","steps":[["Open the populated cart.","The recorded product is present and badge is 1.","Confirmed requirement"],["Select Continue Shopping.","The catalog opens.","Confirmed requirement"],["Inspect the selected product and badge.","The product shows Remove and badge remains 1.","Confirmed requirement"],["Reopen the cart.","The same product remains once with the same price and quantity 1.","Confirmed requirement"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"},{"id":"TC-CART-005","name":"Attempt to add an already selected product again","area":"Cart","type":"Functional, boundary/UI constraint","priority":"High","expectationBasis":"Confirmed interface path; current control state is observed behavior","preconditions":"Authenticated standard_user; empty cart.","testData":"Any one visible product","steps":[["Add the product from its catalog card.","The badge becomes 1.","Confirmed requirement"],["Inspect the same product card.","Add to cart is no longer available; Remove is shown instead. There is no supported second Add action through the normal UI.","Observed behavior"],["Open the cart.","Exactly one row exists for the product, with quantity 1; badge remains 1.","Confirmed requirement"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CART-006","name":"Block checkout for an empty cart","area":"Cart","type":"Functional, negative, regression","priority":"Critical","expectationBasis":"Confirmed training requirement; blocking presentation is unspecified","preconditions":"Authenticated standard_user; cart contains no rows.","testData":"No product","steps":[["Open the cart.","No product rows and no numeric badge are shown.","Observed behavior"],["Attempt to start checkout.","The user cannot reach the checkout information form while the cart is empty. The UI may disable Checkout or block the transition after interaction.","Confirmed requirement"],["Record the URL, control state, and any message.","The result demonstrates that checkout did not start. No exact error text or blocking mechanism is required.","Confirmed requirement"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":"Расхождение воспроизведено: пустая корзина открыла /checkout-step-one.html и форму Checkout: Your Information.","agentVerificationSource":"AI agent · Chromium via Playwright · 2026-11-04 19:24:35–19:24:53 CET (UTC+01:00) · live public demo.","agentVerificationNotice":"Проверка агента, не пользовательский ручной результат и не результат автоматического прогона. Сравнение относится к учебному требованию и не обозначено как подтверждённый дефект официального SauceDemo.","autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CART-007","name":"Remove the final product","area":"Cart","type":"Functional, boundary, regression","priority":"Critical","expectationBasis":"Confirmed requirement","preconditions":"Authenticated standard_user; exactly one product is in the cart.","testData":"Selected product name","steps":[["Open the cart.","One row is present and badge is 1.","Confirmed requirement"],["Remove the only row.","No product rows remain and the numeric badge disappears.","Confirmed requirement"],["Inspect the page controls.","Your Cart and Continue Shopping remain available.","Confirmed requirement"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"},{"id":"TC-CART-008","name":"Refresh a populated cart","area":"Cart","type":"Functional, state persistence","priority":"High","expectationBasis":"Observed behavior; business requirement unconfirmed","preconditions":"Authenticated standard_user; two recorded products are in the cart.","testData":"Selected names and prices","steps":[["Open the cart.","Two matching rows and badge 2 are visible.","Observed behavior"],["Refresh /cart.html in the same session.","The user remains on the cart page.","Observed behavior"],["Compare state after refresh.","Both rows, prices, quantities, and badge 2 are preserved.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"},{"id":"TC-CART-009","name":"Track badge and action transitions","area":"Cart","type":"Functional, state transition","priority":"High","expectationBasis":"Observed behavior","preconditions":"Authenticated standard_user; empty cart.","testData":"Two different products","steps":[["Add the first product.","Its action becomes Remove; badge is 1.","Observed behavior"],["Add the second product.","Both actions show Remove; badge is 2.","Observed behavior"],["Remove the first product from the catalog.","Its action returns to Add to cart; badge is 1.","Observed behavior"],["Remove the second product.","Its action returns to Add to cart; numeric badge is absent.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CART-010","name":"Open and leave an initially empty cart","area":"Cart","type":"Functional, navigation, boundary","priority":"Medium","expectationBasis":"Observed behavior","preconditions":"Authenticated standard_user; empty cart.","testData":"None","steps":[["Open the empty cart.","/cart.html opens with Your Cart, no rows, and no numeric badge.","Observed behavior"],["Inspect navigation.","Continue Shopping is visible and enabled.","Observed behavior"],["Select Continue Shopping.","The catalog opens and the cart remains empty.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CART-011","name":"Refresh a populated inventory page","area":"Cart","type":"Functional, state persistence","priority":"Medium","expectationBasis":"Observed behavior; business requirement unconfirmed","preconditions":"Authenticated standard_user; two products selected on /inventory.html.","testData":"Selected product names","steps":[["Confirm both selected products and badge 2.","Both cards show Remove.","Observed behavior"],["Refresh the inventory page in the same session.","The page reloads without returning to login.","Observed behavior"],["Inspect selection state and open the cart.","Both cards still show Remove; badge and two cart rows remain.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CART-012","name":"Add every currently visible catalog product once","area":"Cart","type":"Functional, capacity/data integrity","priority":"Medium","expectationBasis":"Observed behavior; exact catalog size is not a requirement","preconditions":"Authenticated standard_user; empty cart.","testData":"Derive all visible product names and prices at runtime","steps":[["Record every visible product and derive the count.","The current demo exposes six distinct products.","Observed behavior"],["Add each visible product once.","Every selected card shows Remove; badge equals the derived count.","Observed behavior"],["Open the cart and compare its rows.","Every recorded product appears exactly once with its original price and quantity 1; no extra row exists.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"none","autoResult":"Нет отдельного результата"},{"id":"TC-CHECKOUT-001","name":"Validate required checkout information","area":"Checkout","type":"Functional, negative validation","priority":"Critical","expectationBasis":"Observed behavior","preconditions":"Authenticated standard_user; one product in the cart; checkout information page open.","testData":"Initially leave First Name, Last Name, and Zip/Postal Code empty","steps":[["Inspect the information page.","First Name, Last Name, Zip/Postal Code, Cancel, and Continue are visible.","Observed behavior"],["Select Continue with all fields empty.","The user remains on step one and alert “Error: First Name is required” appears.","Observed behavior"],["Enter First Name only and continue.","The user remains on step one and Last Name is identified as required.","Observed behavior"],["Enter Last Name but leave Zip/Postal Code empty and continue.","The user remains on step one and Zip/Postal Code is identified as required.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"partial","autoResult":"Passed — частично: проверена только обязательность First Name; Last Name и Zip/Postal Code остаются ручными"},{"id":"TC-CHECKOUT-002","name":"Complete checkout for one product","area":"Checkout","type":"End-to-end, positive, smoke","priority":"Critical","expectationBasis":"Observed behavior","preconditions":"Authenticated standard_user; empty cart.","testData":"One recorded product; First Name QA; Last Name Student; Postal Code 10115","steps":[["Add the recorded product and start checkout.","Checkout information page opens and badge remains 1.","Observed behavior"],["Enter all customer fields and select Continue.","/checkout-step-two.html opens.","Observed behavior"],["Inspect the overview.","Product name and price match; quantity is 1; item total, tax, total, payment, and shipping information are displayed.","Observed behavior"],["Select Finish.","/checkout-complete.html opens with “Thank you for your order!”.","Observed behavior"],["Inspect the final state.","Cart is empty and Back Home is available.","Observed behavior"]],"manualResult":null,"manualObservation":null,"manualSource":null,"qaAssessment":null,"qaSource":null,"requirementNote":null,"agentVerification":null,"agentVerificationSource":null,"agentVerificationNotice":null,"autoState":"passed","autoResult":"Passed"}]};
     const NOT_PROVIDED = 'Результат не предоставлен';
     const NO_AUTO = 'Нет отдельного результата';
-
-    const cases = [
-      {
-        id: 'TC-LOGIN-001', name: 'Log in with the standard demo account', area: 'Login',
-        priority: 'Critical', autoState: 'none', autoResult: 'Нет отдельного результата; SEED-LOGIN проверяет этот путь отдельно',
-        preconditions: 'Пользователь вышел из системы; открыта страница login.',
-        steps: [
-          ['Проверить поля Username, Password и кнопку Login.', 'Все элементы видимы и доступны.', 'Observed behavior'],
-          ['Ввести standard_user / secret_sauce и выбрать Login.', 'Открывается /inventory.html с Products и каталогом.', 'Confirmed requirement'],
-          ['Проверить корзину.', 'Числовой badge отсутствует.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-LOGIN-002', name: 'Reject an invalid password', area: 'Login',
-        priority: 'High', autoState: 'passed', autoResult: 'Passed',
-        preconditions: 'Пользователь вышел из системы; открыта страница login.',
-        steps: [
-          ['Ввести standard_user / wrong_password.', 'Значения приняты полями.', 'Observed behavior'],
-          ['Выбрать Login.', 'Пользователь остаётся на login; каталог не показан.', 'Observed behavior'],
-          ['Проверить alert.', 'Показано сообщение о несовпадении username/password.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-LOGIN-003', name: 'Log out from the product catalog', area: 'Login',
-        priority: 'High', autoState: 'none', autoResult: NO_AUTO,
-        preconditions: 'standard_user авторизован на странице каталога.',
-        steps: [
-          ['Открыть меню.', 'Доступен пункт Logout.', 'Observed behavior'],
-          ['Выбрать Logout.', 'Открывается базовая login-страница.', 'Observed behavior'],
-          ['Проверить страницу.', 'Поля login видимы; каталог отсутствует.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CATALOG-001', name: 'Display complete product cards', area: 'Catalog',
-        priority: 'High', autoState: 'none', autoResult: 'Нет отдельного результата; SEED-LOGIN покрывает только наличие списка и первого товара',
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Открыть /inventory.html.', 'Видны Products и управление сортировкой.', 'Observed behavior'],
-          ['Проверить каждую карточку.', 'Есть изображение, имя, описание, цена и Add to cart.', 'Observed behavior'],
-          ['Посчитать товары.', 'В текущем наборе шесть уникальных товаров.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CATALOG-002', name: 'Sort products using the available modes', area: 'Catalog',
-        priority: 'High', autoState: 'partial', autoResult: 'Passed — частично: только price low-to-high',
-        preconditions: 'standard_user авторизован на странице каталога.',
-        steps: [
-          ['Выбрать Name A–Z и затем Z–A.', 'Имена отсортированы в выбранном направлении.', 'Observed behavior'],
-          ['Выбрать Price low-to-high.', 'Цены не убывают.', 'Observed behavior'],
-          ['Выбрать Price high-to-low.', 'Цены не возрастают.', 'Observed behavior'],
-          ['Сравнить набор карточек.', 'Сортировка не добавляет и не удаляет товары.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CATALOG-003', name: 'Open product details and return to the catalog', area: 'Catalog',
-        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
-        preconditions: 'standard_user авторизован на странице каталога.',
-        steps: [
-          ['Записать имя, описание и цену товара.', 'Данные доступны для сравнения.', 'Observed behavior'],
-          ['Открыть товар по имени или изображению.', 'Открывается соответствующая detail-страница.', 'Observed behavior'],
-          ['Сравнить данные.', 'Имя, описание и цена совпадают.', 'Observed behavior'],
-          ['Выбрать Back to products.', 'Каталог снова открыт и доступен.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CART-001', name: 'Add one product', area: 'Cart',
-        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
-        manualObservation: 'Все остальные проверяемые детали корректны, но картинка в корзине не отображалась.',
-        manualSource: 'Сообщение пользователя; явный общий статус не указан.',
-        qaAssessment: 'Passed по проверкам, записанным в предыдущем QA-отчёте.',
-        qaSource: 'Предыдущий QA-отчёт; это оценка QA, не ручной статус пользователя.',
-        requirementNote: 'Требование отображать картинку в корзине не подтверждено.',
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Добавить записанный товар.', 'Действие меняется на Remove; badge = 1.', 'Confirmed requirement'],
-          ['Открыть корзину.', 'Присутствует одна строка.', 'Confirmed requirement'],
-          ['Сравнить строку.', 'Имя и цена совпадают; quantity = 1.', 'Confirmed requirement']
-        ]
-      },
-      {
-        id: 'TC-CART-002', name: 'Add two different products', area: 'Cart',
-        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
-        manualObservation: 'Все остальные проверяемые детали корректны, но картинка в корзине не отображалась.',
-        manualSource: 'Сообщение пользователя; явный общий статус не указан.',
-        qaAssessment: 'Passed по проверкам, записанным в предыдущем QA-отчёте.',
-        qaSource: 'Предыдущий QA-отчёт; это оценка QA, не ручной статус пользователя.',
-        requirementNote: 'Требование отображать картинку в корзине не подтверждено.',
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Добавить первый товар.', 'Badge = 1.', 'Confirmed requirement'],
-          ['Добавить второй отличный товар.', 'Badge = 2.', 'Confirmed requirement'],
-          ['Открыть корзину.', 'Две строки; каждый товар один раз с исходной ценой и quantity = 1.', 'Confirmed requirement']
-        ]
-      },
-      {
-        id: 'TC-CART-003', name: 'Remove one product from two', area: 'Cart',
-        priority: 'Critical', manualResult: 'Passed',
-        manualSource: 'Явное сообщение пользователя; дата и evidence не предоставлены.',
-        autoState: 'passed', autoResult: 'Passed',
-        preconditions: 'standard_user авторизован; в корзине два разных товара.',
-        steps: [
-          ['Открыть корзину.', 'Оба товара присутствуют; badge = 2.', 'Confirmed requirement'],
-          ['Удалить один названный товар.', 'Выбранная строка исчезает.', 'Confirmed requirement'],
-          ['Проверить остаток.', 'Второй товар остаётся один раз; badge = 1.', 'Confirmed requirement']
-        ]
-      },
-      {
-        id: 'TC-CART-004', name: 'Continue Shopping preserves the cart', area: 'Cart',
-        priority: 'High', autoState: 'passed', autoResult: 'Passed',
-        preconditions: 'standard_user авторизован; один записанный товар в корзине.',
-        steps: [
-          ['Открыть корзину и выбрать Continue Shopping.', 'Открывается каталог.', 'Confirmed requirement'],
-          ['Проверить товар и badge.', 'Товар показывает Remove; badge = 1.', 'Confirmed requirement'],
-          ['Вернуться в корзину.', 'Тот же товар сохранён один раз.', 'Confirmed requirement']
-        ]
-      },
-      {
-        id: 'TC-CART-005', name: 'Attempt to add an already selected product again', area: 'Cart',
-        priority: 'High', autoState: 'none', autoResult: NO_AUTO,
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Добавить один товар.', 'Badge = 1.', 'Confirmed requirement'],
-          ['Проверить ту же карточку.', 'Add to cart недоступен; показан Remove.', 'Observed behavior'],
-          ['Открыть корзину.', 'Одна строка товара, quantity = 1.', 'Confirmed requirement']
-        ]
-      },
-      {
-        id: 'TC-CART-006', name: 'Block checkout for an empty cart', area: 'Cart',
-        priority: 'Critical', autoState: 'none', autoResult: 'Нет результата; нужна повторная проверка предварительного расхождения',
-        preconditions: 'standard_user авторизован; корзина не содержит товаров.',
-        steps: [
-          ['Открыть корзину.', 'Нет строк и числового badge.', 'Observed behavior'],
-          ['Попытаться начать Checkout.', 'Переход к форме checkout невозможен.', 'Confirmed training requirement'],
-          ['Записать URL, control state и сообщение.', 'Checkout не начался; точный текст и механизм блокировки не заданы.', 'Confirmed training requirement']
-        ]
-      },
-      {
-        id: 'TC-CART-007', name: 'Remove the final product', area: 'Cart',
-        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
-        preconditions: 'standard_user авторизован; в корзине ровно один товар.',
-        steps: [
-          ['Открыть корзину.', 'Одна строка; badge = 1.', 'Confirmed requirement'],
-          ['Удалить товар.', 'Строк нет; числовой badge исчезает.', 'Confirmed requirement'],
-          ['Проверить страницу.', 'Your Cart и Continue Shopping доступны.', 'Confirmed requirement']
-        ]
-      },
-      {
-        id: 'TC-CART-008', name: 'Refresh a populated cart', area: 'Cart',
-        priority: 'High', autoState: 'passed', autoResult: 'Passed — observed behavior',
-        preconditions: 'standard_user авторизован; два товара в корзине.',
-        steps: [
-          ['Открыть корзину.', 'Две строки; badge = 2.', 'Observed behavior'],
-          ['Обновить /cart.html.', 'Пользователь остаётся в корзине.', 'Observed behavior'],
-          ['Сравнить состояние.', 'Строки, цены, quantity и badge сохранены.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CART-009', name: 'Track badge and action transitions', area: 'Cart',
-        priority: 'High', autoState: 'none', autoResult: NO_AUTO,
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Добавить два товара по одному.', 'Badge меняется 1 → 2; действия становятся Remove.', 'Observed behavior'],
-          ['Удалить первый товар.', 'Его действие Add to cart; badge = 1.', 'Observed behavior'],
-          ['Удалить второй товар.', 'Числовой badge отсутствует; оба товара доступны для Add.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CART-010', name: 'Open and leave an initially empty cart', area: 'Cart',
-        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Открыть корзину.', 'Your Cart, без строк и badge.', 'Observed behavior'],
-          ['Выбрать Continue Shopping.', 'Открывается каталог; корзина остаётся пустой.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CART-011', name: 'Refresh a populated inventory page', area: 'Cart',
-        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
-        preconditions: 'standard_user авторизован; два товара выбраны в каталоге.',
-        steps: [
-          ['Проверить Remove и badge = 2.', 'Оба товара выбраны.', 'Observed behavior'],
-          ['Обновить inventory.', 'Пользователь остаётся авторизован.', 'Observed behavior'],
-          ['Открыть корзину.', 'Оба выбора и badge сохранены.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CART-012', name: 'Add every currently visible catalog product once', area: 'Cart',
-        priority: 'Medium', autoState: 'none', autoResult: NO_AUTO,
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Записать все товары и вычислить count.', 'Сейчас доступно шесть уникальных товаров.', 'Observed behavior'],
-          ['Добавить каждый товар один раз.', 'Badge равен вычисленному count.', 'Observed behavior'],
-          ['Сравнить корзину.', 'Каждый товар присутствует один раз без лишних строк.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CHECKOUT-001', name: 'Validate required checkout information', area: 'Checkout',
-        priority: 'Critical', autoState: 'partial', autoResult: 'Passed — частично: только First Name',
-        preconditions: 'standard_user авторизован; один товар; открыта checkout information.',
-        steps: [
-          ['Продолжить с пустыми полями.', 'First Name is required.', 'Observed behavior'],
-          ['Заполнить только First Name.', 'Last Name is required.', 'Observed behavior'],
-          ['Заполнить Last Name без postal code.', 'Zip/Postal Code is required.', 'Observed behavior']
-        ]
-      },
-      {
-        id: 'TC-CHECKOUT-002', name: 'Complete checkout for one product', area: 'Checkout',
-        priority: 'Critical', autoState: 'passed', autoResult: 'Passed',
-        preconditions: 'standard_user авторизован; корзина пуста.',
-        steps: [
-          ['Добавить товар и начать checkout.', 'Открывается information page; badge = 1.', 'Observed behavior'],
-          ['Заполнить QA / Student / 10115 и продолжить.', 'Открывается checkout overview.', 'Observed behavior'],
-          ['Проверить overview.', 'Товар, цена, quantity, totals, payment и shipping показаны.', 'Observed behavior'],
-          ['Выбрать Finish.', 'Показано Thank you for your order!; корзина пуста.', 'Observed behavior']
-        ]
-      }
-    ];
-
+    const cases = dashboardData.cases;
+    /* DASHBOARD_DATA_END */
     const rows = document.querySelector('#case-rows');
     const emptyState = document.querySelector('#empty-state');
     const search = document.querySelector('#search');
@@ -575,6 +372,19 @@
         preconditions.innerHTML = '<strong>Предусловия:</strong> ';
         preconditions.append(document.createTextNode(testCase.preconditions));
         body.append(preconditions);
+
+        if (testCase.agentVerification) {
+          const agentCheck = document.createElement('div');
+          agentCheck.className = 'agent-check';
+          const result = document.createElement('div');
+          result.innerHTML = '<strong>Проверка агента:</strong> ';
+          result.append(document.createTextNode(testCase.agentVerification));
+          const source = document.createElement('div');
+          source.innerHTML = '<strong>Источник:</strong> ';
+          source.append(document.createTextNode(testCase.agentVerificationSource));
+          agentCheck.append(result, source);
+          body.append(agentCheck);
+        }
 
         const list = document.createElement('ol');
         for (const [action, expected, basis] of testCase.steps) {
@@ -640,6 +450,40 @@
     document.querySelector('#manual-count').textContent = cases.length;
     document.querySelector('#auto-count').textContent = cases.filter((testCase) => testCase.autoState !== 'none').length;
     document.querySelector('#gap-count').textContent = cases.filter((testCase) => testCase.autoState === 'none').length;
+    document.querySelector('#seed-status').textContent = dashboardData.seedLogin.result;
+
+    const reportSource = document.querySelector('#report-source');
+    const snapshotLabel = document.querySelector('#snapshot-label');
+    const reportSummary = document.querySelector('#report-summary');
+    if (dashboardData.report.available) {
+      reportSource.textContent = `Источник автоматических результатов: ${dashboardData.report.path} (${dashboardData.report.sourceKind}).`;
+      snapshotLabel.textContent = `Статический снимок · report start ${dashboardData.report.startTime || 'unknown'} · generated ${dashboardData.generatedAt}`;
+      reportSummary.textContent = [
+        `Автоматический отчёт: ${dashboardData.report.sourceKind}`,
+        `начало ${dashboardData.report.startTime || 'unknown'}`,
+        `${dashboardData.report.total} tests`,
+        `${dashboardData.report.passed} Passed`,
+        `${dashboardData.report.failed} Failed`,
+        `${dashboardData.report.timedOut} Timed out`,
+        `${dashboardData.report.skipped} Skipped`,
+        `${dashboardData.report.retries} retry`,
+        `SEED-LOGIN: ${dashboardData.seedLogin.result}`,
+      ].join(' · ') + '. Ручные результаты и проверки агента не выводятся из автоматического отчёта.';
+    } else {
+      reportSource.textContent = `Источник автоматических результатов недоступен: ${dashboardData.report.path}.`;
+      snapshotLabel.textContent = `Статический снимок · report unavailable · generated ${dashboardData.generatedAt}`;
+      reportSummary.textContent = `${dashboardData.report.error} Автоматические Passed/Failed не назначены. Ручные данные и проверка агента сохранены отдельно.`;
+    }
+
+    const agentVerification = dashboardData.agentVerifications[0];
+    const agentNotice = document.querySelector('#agent-verification-notice');
+    if (agentVerification) {
+      document.querySelector('#agent-verification-title').textContent = `${agentVerification.id}: проверка выполнена агентом`;
+      document.querySelector('#agent-verification-text').textContent = `${agentVerification.result} ${agentVerification.source} ${agentVerification.notice}`;
+    } else {
+      agentNotice.hidden = true;
+    }
+
     search.addEventListener('input', render);
     areaFilter.addEventListener('change', render);
     autoFilter.addEventListener('change', render);

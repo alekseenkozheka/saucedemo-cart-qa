@@ -200,7 +200,7 @@ Do not force a duplicate through API, storage, or DOM manipulation: that is outs
 | 2 | Attempt to start checkout. | The user cannot reach the checkout information form while the cart is empty. The UI may disable Checkout or block the transition after interaction. | Confirmed requirement |
 | 3 | Record the URL, control state, and any message. | The result demonstrates that checkout did not start. No exact error text or blocking mechanism is required. | Confirmed requirement |
 
-During UI inspection on 2026-11-04, selecting **Checkout** opened `/checkout-step-one.html` despite the empty cart. This is a preliminary discrepancy against the training requirement and must be reproduced in a formal execution before triage. It is not labeled as a confirmed defect of the official SauceDemo application.
+During UI inspection on 2026-11-04, selecting **Checkout** opened `/checkout-step-one.html` despite the empty cart. An agent repeated the check in Chromium at 19:24:35–19:24:53 CET and reproduced the same transition. This is recorded as a discrepancy against the training requirement, not as a user-reported manual result or a confirmed defect of the official SauceDemo application.
 
 ### TC-CART-007 — Remove the final product
 

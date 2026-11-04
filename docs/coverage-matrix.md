@@ -27,7 +27,7 @@ Automation priority:
 | TC-CART-003 | Remove one product from two | Full in `tests/cart-regression.spec.js` | None. | Covered |
 | TC-CART-004 | Continue Shopping preserves cart | Full in `tests/cart-regression.spec.js` | None. | Covered |
 | TC-CART-005 | No duplicate Add path in normal UI | None | Button transition and exactly one row are manual only. | P1 |
-| TC-CART-006 | Block checkout for an empty cart | None | Training requirement is confirmed, but the observed transition to checkout needs formal reproduction before automation and triage. Error text and blocking mechanism remain unspecified. | P1 after repeat verification |
+| TC-CART-006 | Block checkout for an empty cart | None | An agent repeat check reproduced navigation to the information form. This evidence is outside the saved automated report; error text and blocking mechanism remain unspecified. | P1 after project triage |
 | TC-CART-007 | Remove final product | Full in `tests/cart-regression.spec.js` | None. | Covered |
 | TC-CART-008 | Refresh populated cart | Full in `tests/cart-regression.spec.js` | Assertion captures observed persistence, not a confirmed requirement. | Covered as observation |
 | TC-CART-009 | Badge and action transitions | None | Full add/remove transition sequence is manual only. | P1 |
@@ -75,6 +75,16 @@ Sources:
 - **Previous QA report:** the Passed assessment for the recorded TC-CART-001 and TC-CART-002 checks. It does not convert those cases into user-reported manual Passed results.
 - No other case is assigned a manual Passed or Failed result. UI inspection and automated execution are not treated as manual execution evidence.
 
+## Agent verification evidence
+
+Agent verification is kept separate from user-reported manual results and the saved automated run:
+
+| Case | Checked by | Browser | Time | Result | Source |
+| --- | --- | --- | --- | --- | --- |
+| TC-CART-006 | AI agent | Chromium via Playwright | 2026-11-04 19:24:35–19:24:53 CET (UTC+01:00) | Empty cart opened `/checkout-step-one.html`; discrepancy reproduced against the training requirement. | Live public demo check; not part of `reports/expanded-regression-2026-11-04-chromium/results.json` |
+
+Draft: `docs/bug-report-tc-cart-006-draft.md`. This is not labeled as a confirmed defect of the official SauceDemo application.
+
 ## Recommended automation order
 
 1. **P1:** TC-CART-005 — small, stable UI constraint that protects against duplicate cart rows.
@@ -83,7 +93,7 @@ Sources:
 4. **P1:** TC-LOGIN-003 — protect session termination and return to login.
 5. **P2:** Complete TC-CATALOG-002 and add TC-CATALOG-003.
 6. **P2/P3:** TC-CART-010, TC-CART-011, TC-CART-012 according to maintenance value.
-7. **P1 after repeat verification:** TC-CART-006 — reproduce the preliminary discrepancy, then automate the outcome without requiring a specific error message or blocking mechanism.
+7. **P1 after project triage:** TC-CART-006 — decide how the training project will classify the reproduced discrepancy, then automate without requiring a specific error message or blocking mechanism.
 
 ## ID and scope consistency notes
 

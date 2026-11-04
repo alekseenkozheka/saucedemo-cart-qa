@@ -40,6 +40,12 @@ jobs:
         if: always()
         run: node scripts/generate-qa-summary.js run-results/results.json
 
+      - name: Generate QA dashboard
+        if: always()
+        run: node scripts/generate-qa-dashboard.js run-results/results.json qa-dashboard.html
+        env:
+          QA_REPORT_LABEL: GitHub Actions Chromium run
+
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v6
@@ -56,4 +62,13 @@ jobs:
           name: playwright-json-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: run-results/results.json
           if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload QA dashboard
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: qa-dashboard-${{ github.run_id }}-${{ github.run_attempt }}
+          path: qa-dashboard.html
+          if-no-files-found: error
           retention-days: 14

@@ -36,6 +36,10 @@ jobs:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
           PLAYWRIGHT_JSON_OUTPUT_FILE: run-results/results.json
 
+      - name: Publish QA summary
+        if: always()
+        run: node scripts/generate-qa-summary.js run-results/results.json
+
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4

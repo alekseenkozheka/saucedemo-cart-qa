@@ -1,0 +1,18 @@
+{
+  "name": "saucedemo-cart-qa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Independent SauceDemo cart baseline checks for QA training",
+  "scripts": {
+    "test": "playwright test",
+    "test:list": "playwright test --list",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

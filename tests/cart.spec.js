@@ -17,6 +17,8 @@ test('TC-CART-001: one added product appears in the cart', async ({ page }) => {
   const expectedPrice = (await product.getByTestId('inventory-item-price').innerText()).trim();
 
   await product.getByRole('button', { name: 'Add to cart', exact: true }).click();
+  await expect(product.getByRole('button', { name: 'Remove', exact: true })).toBeVisible();
+  await expect(page.getByTestId('shopping-cart-badge')).toHaveText('1');
   await page.getByTestId('shopping-cart-link').click();
   await expect(page).toHaveURL(/\/cart\.html$/);
 

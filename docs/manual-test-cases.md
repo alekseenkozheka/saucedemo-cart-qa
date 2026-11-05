@@ -17,12 +17,18 @@ Common environment:
 - Default account: `standard_user` / `secret_sauce`
 - Unless a case says otherwise, start in a new browser context with no selected products.
 
+Risk-based priorities:
+
+- **P1** — loss of access, the core cart/purchase path, or violation of an explicit project rule.
+- **P2** — important validation, session/state transitions, and common navigation whose failure has a practical workaround.
+- **P3** — secondary navigation, breadth/capacity checks, or behavior observed in the demo but not confirmed as a business requirement.
+
 ## Login
 
 ### TC-LOGIN-001 — Log in with the standard demo account
 
 - **Type:** Functional, positive, smoke
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Confirmed project access path; page details are observed behavior
 - **Preconditions:** User is logged out and the login page is open.
 - **Test data:** Username `standard_user`; password `secret_sauce`
@@ -37,7 +43,7 @@ Common environment:
 ### TC-LOGIN-002 — Reject an invalid password
 
 - **Type:** Functional, negative
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Observed behavior
 - **Preconditions:** User is logged out and the login page is open.
 - **Test data:** Username `standard_user`; password `wrong_password`
@@ -51,7 +57,7 @@ Common environment:
 ### TC-LOGIN-003 — Log out from the product catalog
 
 - **Type:** Functional, positive
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Observed behavior
 - **Preconditions:** `standard_user` is authenticated on the catalog page.
 - **Test data:** None
@@ -67,7 +73,7 @@ Common environment:
 ### TC-CATALOG-001 — Display complete product cards
 
 - **Type:** Functional, UI/data integrity
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Observed behavior
 - **Preconditions:** `standard_user` is authenticated with an empty cart.
 - **Test data:** Current static catalog
@@ -82,7 +88,7 @@ Common environment:
 ### TC-CATALOG-002 — Sort products using the available modes
 
 - **Type:** Functional, data ordering
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Observed behavior
 - **Preconditions:** `standard_user` is authenticated on the catalog page.
 - **Test data:** Sort modes A–Z, Z–A, price low–high, price high–low
@@ -98,7 +104,7 @@ Common environment:
 ### TC-CATALOG-003 — Open product details and return to the catalog
 
 - **Type:** Functional, navigation/data integrity
-- **Priority:** Medium
+- **Priority:** P3
 - **Expectation basis:** Observed behavior
 - **Preconditions:** `standard_user` is authenticated on the catalog page.
 - **Test data:** Sauce Labs Backpack
@@ -115,7 +121,7 @@ Common environment:
 ### TC-CART-001 — Add one product
 
 - **Type:** Functional, positive, regression
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Confirmed requirement
 - **Preconditions:** Authenticated `standard_user`; empty cart.
 - **Test data:** Any visible product; record its name and price
@@ -129,7 +135,7 @@ Common environment:
 ### TC-CART-002 — Add two different products
 
 - **Type:** Functional, positive, regression
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Confirmed requirement
 - **Preconditions:** Authenticated `standard_user`; empty cart.
 - **Test data:** Two different visible products; record names and prices
@@ -144,7 +150,7 @@ Common environment:
 ### TC-CART-003 — Remove one product from two
 
 - **Type:** Functional, positive, regression
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Confirmed requirement
 - **Preconditions:** Authenticated `standard_user`; two different products are in the cart.
 - **Test data:** Names of both selected products
@@ -158,7 +164,7 @@ Common environment:
 ### TC-CART-004 — Continue Shopping preserves the cart
 
 - **Type:** Functional, navigation, regression
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Confirmed requirement
 - **Preconditions:** Authenticated `standard_user`; one recorded product is in the cart.
 - **Test data:** Selected product name and price
@@ -173,7 +179,7 @@ Common environment:
 ### TC-CART-005 — Attempt to add an already selected product again
 
 - **Type:** Functional, boundary/UI constraint
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Confirmed interface path; current control state is observed behavior
 - **Preconditions:** Authenticated `standard_user`; empty cart.
 - **Test data:** Any one visible product
@@ -189,7 +195,7 @@ Do not force a duplicate through API, storage, or DOM manipulation: that is outs
 ### TC-CART-006 — Block checkout for an empty cart
 
 - **Type:** Functional, negative, regression
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Confirmed training requirement; blocking presentation is unspecified
 - **Preconditions:** Authenticated `standard_user`; cart contains no rows.
 - **Test data:** No product
@@ -205,7 +211,7 @@ During UI inspection on 2026-11-04, selecting **Checkout** opened `/checkout-ste
 ### TC-CART-007 — Remove the final product
 
 - **Type:** Functional, boundary, regression
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Confirmed requirement
 - **Preconditions:** Authenticated `standard_user`; exactly one product is in the cart.
 - **Test data:** Selected product name
@@ -219,7 +225,7 @@ During UI inspection on 2026-11-04, selecting **Checkout** opened `/checkout-ste
 ### TC-CART-008 — Refresh a populated cart
 
 - **Type:** Functional, state persistence
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Observed behavior; business requirement unconfirmed
 - **Preconditions:** Authenticated `standard_user`; two recorded products are in the cart.
 - **Test data:** Selected names and prices
@@ -235,7 +241,7 @@ Treat a difference as a change from observed behavior until persistence is confi
 ### TC-CART-009 — Track badge and action transitions
 
 - **Type:** Functional, state transition
-- **Priority:** High
+- **Priority:** P2
 - **Expectation basis:** Observed behavior
 - **Preconditions:** Authenticated `standard_user`; empty cart.
 - **Test data:** Two different products
@@ -250,7 +256,7 @@ Treat a difference as a change from observed behavior until persistence is confi
 ### TC-CART-010 — Open and leave an initially empty cart
 
 - **Type:** Functional, navigation, boundary
-- **Priority:** Medium
+- **Priority:** P3
 - **Expectation basis:** Observed behavior
 - **Preconditions:** Authenticated `standard_user`; empty cart.
 - **Test data:** None
@@ -266,7 +272,7 @@ This case does not decide the empty-cart checkout rule covered by TC-CART-006.
 ### TC-CART-011 — Refresh a populated inventory page
 
 - **Type:** Functional, state persistence
-- **Priority:** Medium
+- **Priority:** P3
 - **Expectation basis:** Observed behavior; business requirement unconfirmed
 - **Preconditions:** Authenticated `standard_user`; two products selected on `/inventory.html`.
 - **Test data:** Selected product names
@@ -280,7 +286,7 @@ This case does not decide the empty-cart checkout rule covered by TC-CART-006.
 ### TC-CART-012 — Add every currently visible catalog product once
 
 - **Type:** Functional, capacity/data integrity
-- **Priority:** Medium
+- **Priority:** P3
 - **Expectation basis:** Observed behavior; exact catalog size is not a requirement
 - **Preconditions:** Authenticated `standard_user`; empty cart.
 - **Test data:** Derive all visible product names and prices at runtime
@@ -296,7 +302,7 @@ This case does not decide the empty-cart checkout rule covered by TC-CART-006.
 ### TC-CHECKOUT-001 — Validate required checkout information
 
 - **Type:** Functional, negative validation
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Observed behavior
 - **Preconditions:** Authenticated `standard_user`; one product in the cart; checkout information page open.
 - **Test data:** Initially leave First Name, Last Name, and Zip/Postal Code empty
@@ -311,7 +317,7 @@ This case does not decide the empty-cart checkout rule covered by TC-CART-006.
 ### TC-CHECKOUT-002 — Complete checkout for one product
 
 - **Type:** End-to-end, positive, smoke
-- **Priority:** Critical
+- **Priority:** P1
 - **Expectation basis:** Observed behavior
 - **Preconditions:** Authenticated `standard_user`; empty cart.
 - **Test data:** One recorded product; First Name `QA`; Last Name `Student`; Postal Code `10115`

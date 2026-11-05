@@ -21,7 +21,9 @@ test('TC-CART-002: two products appear in the cart', async ({ page }) => {
 
   // Добавляем оба товара и открываем корзину.
   await productA.getByRole('button', { name: 'Add to cart', exact: true }).click();
+  await expect(page.getByTestId('shopping-cart-badge')).toHaveText('1');
   await productB.getByRole('button', { name: 'Add to cart', exact: true }).click();
+  await expect(page.getByTestId('shopping-cart-badge')).toHaveText('2');
   await page.getByTestId('shopping-cart-link').click();
   await expect(page).toHaveURL(/\/cart\.html$/);
 

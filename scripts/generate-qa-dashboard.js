@@ -144,22 +144,30 @@ function buildDashboardData(manualCases, evidence, report) {
   const cases = manualCases.map((manualCase) => {
     const manual = evidence.manualResults?.[manualCase.id] || {};
     const agent = evidence.agentVerifications?.[manualCase.id] || {};
-    const automated = caseResults.get(manualCase.id);
+    const seedCoverageName = evidence.seedCoverage?.[manualCase.id];
+    const linkedSeed = seedCoverageName
+      ? seedTests.find((test) => test.title.includes(seedCoverageName))
+      : null;
+    const automated = caseResults.get(manualCase.id) || linkedSeed;
     const partialNote = evidence.partialAutomation?.[manualCase.id];
     let autoState = 'none';
     let autoResult;
+    let coverageState = 'none';
+    let coverageResult = 'Нет покрытия в указанном отчёте';
 
     if (!report.available) {
       autoResult = 'Отчёт недоступен; автоматический результат не назначен';
     } else if (!automated) {
       autoResult = evidence.noSeparateResultNotes?.[manualCase.id] || 'Нет отдельного результата';
     } else {
-      autoState = partialNote && automated.label === 'Passed'
-        ? 'partial'
-        : resultState(automated.label);
-      autoResult = partialNote
-        ? automated.label + ' — частично: ' + partialNote
+      autoState = resultState(automated.label);
+      autoResult = linkedSeed
+        ? automated.label + ' · ' + seedCoverageName
         : automated.label;
+      coverageState = partialNote ? 'partial' : 'full';
+      coverageResult = partialNote
+        ? 'Частичное — ' + partialNote
+        : (linkedSeed ? 'Полное · связано с ' + seedCoverageName : 'Полное');
     }
 
     return {
@@ -175,6 +183,8 @@ function buildDashboardData(manualCases, evidence, report) {
       agentVerificationNotice: agent.notice || null,
       autoState,
       autoResult,
+      coverageState,
+      coverageResult,
     };
   });
 
@@ -205,6 +215,7 @@ function buildDashboardData(manualCases, evidence, report) {
       count: seedTests.length,
       result: seedTests.length ? seedTests.map((test) => test.label).join(', ') : 'Not available',
     },
+    automatedChecksExcludingSeed: report.tests.length - seedTests.length,
     agentVerifications: Object.entries(evidence.agentVerifications || {}).map(([id, value]) => ({
       id,
       ...value,

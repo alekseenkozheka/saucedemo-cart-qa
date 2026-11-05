@@ -109,7 +109,9 @@ function buildSummary(report, sourcePath) {
   const tests = collectTests(report);
   const seedTests = tests.filter((test) => test.title.includes('SEED-LOGIN'));
   const cartTests = tests.filter((test) => test.title.includes('TC-CART-'));
-  const loginTests = tests.filter((test) => test.title.includes('TC-LOGIN-'));
+  const loginTests = tests.filter(
+    (test) => test.title.includes('TC-LOGIN-') && !test.title.includes('SEED-LOGIN'),
+  );
   const catalogTests = tests.filter((test) => test.title.includes('TC-CATALOG-'));
   const checkoutTests = tests.filter((test) => test.title.includes('TC-CHECKOUT-'));
   const classifiedTests = new Set([
